@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "parallel_research",
+  "name": "Parallel research and synthesis",
+  "agents": ["source_analyst", "policy_analyst", "synthesizer"],
+  "edges": [
+    {"from": "source_analyst", "to": "synthesizer", "trigger": "success"},
+    {"from": "policy_analyst", "to": "synthesizer", "trigger": "success"}
+  ],
+  "positions": {
+    "source_analyst": {"x": 180, "y": 120},
+    "policy_analyst": {"x": 180, "y": 280},
+    "synthesizer": {"x": 440, "y": 200}
+  }
+}

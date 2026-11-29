@@ -1,0 +1,28 @@
+[package]
+name = "iws-multi-agent-construct"
+version = "0.1.0"
+edition = "2024"
+description = "IPP v0.3.0 multi-agent construction, workflow, and communication primitives for IWS"
+license = "MIT"
+
+[workspace]
+resolver = "3"
+
+[features]
+default = []
+iws-agent = ["dep:async-trait", "dep:iws-agent-tools"]
+
+[dependencies]
+async-trait = { version = "0.1", optional = true }
+iws-agent-tools = { path = '..\..\..\IWS_Agent\IWS_IPP_Agent_basic_tools', optional = true }
+jsonschema = "0.59"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tiny_http = "0.12"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
+
+[lints.rust]
+unsafe_code = "forbid"

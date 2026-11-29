@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ipp-spec.org/v0.3.0/schema.json",
+  "title": "IPP v0.3.0 core schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "ipp_version", "node_id", "channels"],
+  "properties": {
+    "$schema": {"const": "https://ipp-spec.org/v0.3.0/schema.json"},
+    "ipp_version": {"const": "0.3.0"},
+    "node_id": {"type": "string", "minLength": 1},
+    "channels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/channel"}
+    },
+    "internal_topology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["edges"],
+      "properties": {
+        "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}}
+      }
+    },
+    "system_engineering": {"$ref": "#/$defs/engineering"}
+  },
+  "$defs": {
+    "port": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["logical_type", "description", "core_flow", "accommodation", "template"],
+      "properties": {
+        "logical_type": {"type": "string", "minLength": 1},
+        "description": {"type": "string"},
+        "core_flow": {"$ref": "#/$defs/core_flow"},
+        "accommodation": {"$ref": "#/$defs/accommodation"},
+        "template": {"$ref": "#/$defs/template"}
+      }
+    },
+    "core_flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["payload", "metadata", "control_status"],
+      "properties": {
+        "payload": {"type": "object"},
+        "metadata": {"type": "object"},
+        "control_status": {"type": "object"}
+      }
+    },
+    "accommodation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["routing", "policies_qos"],
+      "properties": {
+        "routing": {"type": "object"},
+        "policies_qos": {"type": "object"}
+      }
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema"],
+      "properties": {"schema": {"type": ["object", "boolean"]}}
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": {"enum": ["input", "manual", "scheduled", "local_event"]}
+      }
+    },
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input", "process", "output"],
+      "properties": {
+        "input": {"$ref": "#/$defs/port"},
+        "output": {"$ref": "#/$defs/port"},
+        "activation": {"$ref": "#/$defs/activation"},
+        "process": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["description"],
+          "properties": {"description": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checksum_algorithm",
+        "signature_required",
+        "verification_endpoint",
+        "payload_validation_schema"
+      ],
+      "properties": {
+        "checksum_algorithm": {"enum": ["sha256", "sha512", "blake3"]},
+        "signature_required": {"type": "boolean"},
+        "verification_endpoint": {"type": ["string", "null"], "format": "uri"},
+        "payload_validation_schema": {"type": ["object", "boolean", "null"]}
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_cost_per_call_usd",
+        "max_latency_ms",
+        "rate_limit_rps",
+        "security_clearance",
+        "retry_policy"
+      ],
+      "properties": {
+        "max_cost_per_call_usd": {"type": "number", "minimum": 0},
+        "max_latency_ms": {"type": "integer", "minimum": 1},
+        "rate_limit_rps": {"type": "integer", "minimum": 0},
+        "security_clearance": {"type": "string"},
+        "retry_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_retries", "backoff_strategy"],
+          "properties": {
+            "max_retries": {"type": "integer", "minimum": 0},
+            "backoff_strategy": {"enum": ["constant", "exponential", "jitter"]}
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["audit_level", "log_endpoint", "chain_of_custody"],
+      "properties": {
+        "audit_level": {"enum": ["none", "summary", "full"]},
+        "log_endpoint": {"type": "string", "format": "uri"},
+        "chain_of_custody": {"type": "boolean"}
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fallback_nodes", "circuit_breaker", "escalation_policy"],
+      "properties": {
+        "fallback_nodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string"}
+        },
+        "circuit_breaker": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["failure_threshold", "recovery_timeout_ms"],
+          "properties": {
+            "failure_threshold": {"type": "integer", "minimum": 1},
+            "recovery_timeout_ms": {"type": "integer", "minimum": 1}
+          }
+        },
+        "escalation_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_escalation_depth", "escalation_delay_ms"],
+          "properties": {
+            "max_escalation_depth": {"type": "integer", "minimum": 0},
+            "escalation_delay_ms": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "range": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": {"const": 0},
+        "max": {"type": "integer", "minimum": 0}
+      }
+    },
+    "upstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_class",
+        "output_logical_type",
+        "compatibility",
+        "edge_count_range"
+      ],
+      "properties": {
+        "node_class": {"type": "string"},
+        "output_logical_type": {"type": "string"},
+        "compatibility": {"enum": ["exact", "convertible", "any"]},
+        "edge_count_range": {"$ref": "#/$defs/range"}
+      }
+    },
+    "downstream": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "node_class",
+        "input_logical_type",
+        "compatibility",
+        "edge_count_range"
+      ],
+      "properties": {
+        "node_class": {"type": "string"},
+        "input_logical_type": {"type": "string"},
+        "compatibility": {"enum": ["exact", "convertible", "any"]},
+        "edge_count_range": {"$ref": "#/$defs/range"}
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upstream_compatible",
+        "downstream_compatible",
+        "routing_modes",
+        "constraint_envelope"
+      ],
+      "properties": {
+        "upstream_compatible": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/upstream"}
+        },
+        "downstream_compatible": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/downstream"}
+        },
+        "routing_modes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["unicast", "multicast", "broadcast", "anycast", "reduce"]
+          }
+        },
+        "constraint_envelope": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_parallel_edges",
+            "acknowledgment",
+            "backpressure_modes",
+            "resolution_policy"
+          ],
+          "properties": {
+            "max_parallel_edges": {"type": "integer", "minimum": 1},
+            "acknowledgment": {"enum": ["optional", "required", "unsupported"]},
+            "backpressure_modes": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"enum": ["drop", "buffer", "block"]}
+            },
+            "resolution_policy": {
+              "enum": ["constructor_resolved", "supervisor_guided", "open"]
+            }
+          }
+        }
+      }
+    },
+    "executor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integrity",
+        "policy",
+        "provenance",
+        "error_handling",
+        "edge_capabilities"
+      ],
+      "properties": {
+        "integrity": {"$ref": "#/$defs/integrity"},
+        "policy": {"$ref": "#/$defs/policy"},
+        "provenance": {"$ref": "#/$defs/provenance"},
+        "error_handling": {"$ref": "#/$defs/error"},
+        "edge_capabilities": {"$ref": "#/$defs/capabilities"}
+      }
+    },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["channel_id", "ipp_object", "ipp_executor"],
+      "properties": {
+        "channel_id": {"type": "string", "minLength": 1},
+        "ipp_object": {"$ref": "#/$defs/object"},
+        "ipp_executor": {"$ref": "#/$defs/executor"}
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["channel_id", "port"],
+      "properties": {
+        "channel_id": {"type": "string", "minLength": 1},
+        "port": {"enum": ["input", "output"]}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["edge_id", "from", "to", "mode"],
+      "properties": {
+        "edge_id": {"type": "string", "minLength": 1},
+        "from": {
+          "allOf": [
+            {"$ref": "#/$defs/endpoint"},
+            {"properties": {"port": {"const": "output"}}}
+          ]
+        },
+        "to": {
+          "allOf": [
+            {"$ref": "#/$defs/endpoint"},
+            {"properties": {"port": {"const": "input"}}}
+          ]
+        },
+        "mode": {
+          "enum": ["blocking", "non_blocking", "callback", "request_scoped"]
+        },
+        "timeout_ms": {"type": ["integer", "null"], "minimum": 1},
+        "return_to": {
+          "allOf": [
+            {"$ref": "#/$defs/endpoint"},
+            {"properties": {"port": {"const": "input"}}}
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"mode": {"const": "callback"}}},
+          "then": {"required": ["return_to"]},
+          "else": {"not": {"required": ["return_to"]}}
+        }
+      ]
+    },
+    "supplement_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supplement_id", "version", "path", "channel_ids"],
+      "properties": {
+        "supplement_id": {
+          "enum": [
+            "ipp.supplement.llm",
+            "ipp.supplement.agentic",
+            "ipp.supplement.flow_control"
+          ]
+        },
+        "version": {"const": "0.01"},
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+        "channel_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "engineering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supplements"],
+      "properties": {
+        "supplements": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/supplement_ref"}
+        }
+      }
+    }
+  }
+}

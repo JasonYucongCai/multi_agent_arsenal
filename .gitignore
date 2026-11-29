@@ -1,0 +1,26 @@
+# Rust build artifacts
+/multi_agent_construct_tools/target/
+
+# Local workspace data created by --data-dir .\local-data
+/multi_agent_construct_tools/local-data/
+
+# Fallback workspace used when LOCALAPPDATA is unavailable
+/multi_agent_construct_tools/.iws-multi-agent-construct/
+
+# Ignore only the generated recursive-generation audit. Generated scaffold
+# crates may become operator-owned source, so keep them visible and trackable.
+/multi_agent_construct_tools/runtime/recursive_agents/generation_history.jsonl
+
+# macOS Finder metadata
+.DS_Store
+.AppleDouble/
+.LSOverride
+._*
+.Spotlight-V100/
+.Trashes/
+.fseventsd/
+
+# Windows Explorer metadata
+Thumbs.db
+ehthumbs.db
+Desktop.ini

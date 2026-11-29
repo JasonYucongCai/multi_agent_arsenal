@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta
+      name="description"
+      content="Standalone local IWS multi-agent coordination portal using IPP v0.3.0."
+    >
+    <title>IWS | Multi-Agent Construct</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body class="iws-portal">
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="IWS arsenal navigation">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">IWS</div>
+          <div class="brand-name">
+            <strong>Information Welfare System</strong>
+            <span>Local research workspace</span>
+          </div>
+        </div>
+
+        <p class="sidebar-label">WORKSPACE / IPP 0.3.0</p>
+        <nav class="session-list" aria-label="Multi-agent views">
+          <button class="session-item is-active" data-view="stage" type="button">
+            <span class="nav-mark" aria-hidden="true"></span><span>Agent stage</span>
+          </button>
+          <button class="session-item" data-view="agents" type="button">
+            <span class="nav-mark nav-mark-muted" aria-hidden="true"></span><span>Many agents</span>
+          </button>
+          <button class="session-item" data-view="data" type="button">
+            <span class="nav-mark nav-mark-muted" aria-hidden="true"></span><span>Goals and tasks</span>
+          </button>
+          <button class="session-item" data-view="structure" type="button">
+            <span class="nav-mark nav-mark-muted" aria-hidden="true"></span><span>Agent structure</span>
+          </button>
+          <button class="session-item" data-view="recursive" type="button">
+            <span class="nav-mark nav-mark-muted" aria-hidden="true"></span><span>Recursive generation</span>
+          </button>
+          <button class="session-item" data-view="settings" type="button">
+            <span class="nav-mark nav-mark-muted" aria-hidden="true"></span><span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="local-status">
+            <span class="status-dot" id="connection-dot" aria-hidden="true"></span>
+            <span id="connection-label">Connecting to local runtime</span>
+          </div>
+          <p>Workspace and chat history are stored locally.</p>
+          <p class="backend-note">No LLM or central IWS Agent is connected.</p>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topbar">
+          <div class="breadcrumbs" aria-label="Breadcrumb">
+            <span>Arsenal</span><span class="crumb-divider" aria-hidden="true">/</span>
+            <strong>Multi-Agent Construct</strong>
+          </div>
+          <div class="topbar-actions">
+            <label class="quick-search">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="workspace-search" type="search" aria-label="Find an agent or goal" placeholder="Find an agent or goal">
+              <kbd>ENTER</kbd>
+            </label>
+            <button class="icon-button" id="refresh-now" type="button" aria-label="Refresh workspace">
+              <span aria-hidden="true">↻</span><span>Refresh</span>
+            </button>
+            <span class="protocol-pill">IPP <strong>0.3.0</strong></span>
+            <span class="connection-state">
+              <span class="status-dot" id="topbar-connection-dot" aria-hidden="true"></span>
+              <span id="topbar-connection-label">Local runtime</span>
+            </span>
+          </div>
+        </header>
+
+        <main class="workspace-panel">
+          <header class="panel-heading">
+            <div>
+              <p class="eyebrow">IWS Arsenal / Multi-Agent Construct</p>
+              <h1 id="page-title">Agent stage</h1>
+              <p class="heading-copy" id="page-description">
+                Commit an explicit team, coordinate bounded local workers, and inspect live communication.
+              </p>
+            </div>
+            <div class="panel-emblem" aria-hidden="true">MA</div>
+          </header>
+
+          <p class="live-status" id="live-status" role="status" aria-live="polite">
+            Connecting to the local Rust service…
+          </p>
+
+          <section class="connection-guide" id="file-mode-guide" aria-labelledby="file-mode-title" hidden>
+            <div class="guide-main">
+              <div class="guide-brand" aria-hidden="true">IWS<span>LOCAL</span></div>
+              <p class="eyebrow">STATIC PREVIEW / RUNTIME DISCONNECTED</p>
+              <h2 id="file-mode-title">Bring the coordination workspace online.</h2>
+              <p id="connection-guide-copy">
+                This page is open as a local file, so browser security blocks its API connection.
+                Start the Rust service to load persisted teams, goals, messages, and agent activity.
+              </p>
+              <div class="guide-actions">
+                <a class="panel-button primary-panel-button" href="http://127.0.0.1:8844">Open local portal</a>
+                <span>Default address <code>http://127.0.0.1:8844</code></span>
+              </div>
+            </div>
+            <div class="guide-steps">
+              <article><span>01</span><div><strong>Start the Rust runtime</strong><code>cargo run -- serve</code></div></article>
+              <article><span>02</span><div><strong>Open the loopback address</strong><small>Workspace state stays on this device.</small></div></article>
+              <article><span>03</span><div><strong>Commit a team before dispatch</strong><small>Empty selection never expands to all agents.</small></div></article>
+            </div>
+            <div class="guide-footer">
+              <span class="status-dot is-offline" aria-hidden="true"></span>
+              <span>No data is loaded or changed in this static preview.</span>
+              <span class="guide-boundary">No LLM · No external API · IPP 0.3.0</span>
+            </div>
+          </section>
+
+          <section class="view" id="view-stage" data-view-panel="stage">
+            <section class="stage-hero" aria-label="Workspace introduction">
+              <div class="stage-hero-copy">
+                <div class="hero-kicker"><span class="hero-kicker-mark"></span>LOCAL COORDINATION / 20 AGENT PROFILES</div>
+                <h2>Make the work<br><em>visible.</em></h2>
+                <p>Shape a team, route the work, and keep every result reviewable.</p>
+                <div class="hero-actions">
+                  <button class="hero-link" data-navigate="structure" type="button">Configure your team <span aria-hidden="true">↗</span></button>
+                  <span class="hero-boundary"><span class="status-dot" aria-hidden="true"></span> Human-reviewed execution</span>
+                </div>
+              </div>
+              <div class="hero-visual" aria-hidden="true">
+                <div class="hero-orbit orbit-outer"></div>
+                <div class="hero-orbit orbit-inner"></div>
+                <div class="hero-core">IPP<span>0.3</span></div>
+                <span class="orbit-node node-a">TEAM</span>
+                <span class="orbit-node node-b">TASK</span>
+                <span class="orbit-node node-c">REVIEW</span>
+              </div>
+              <div class="hero-index"><span>01</span><span>05</span><i></i></div>
+            </section>
+
+            <div class="summary-grid" aria-label="Swarm status">
+              <article class="summary-card metric-running">
+                <span class="metric-icon" aria-hidden="true">↗</span><span class="eyebrow">Running</span>
+                <strong id="status-running">0</strong><span class="summary-note">workers active</span>
+              </article>
+              <article class="summary-card metric-review">
+                <span class="metric-icon" aria-hidden="true">!</span><span class="eyebrow">Needs review</span>
+                <strong id="status-needs-input">0</strong><span class="summary-note">human input required</span>
+              </article>
+              <article class="summary-card metric-done">
+                <span class="metric-icon" aria-hidden="true">✓</span><span class="eyebrow">Completed</span>
+                <strong id="status-done">0</strong><span class="summary-note">human-settled tasks</span>
+              </article>
+              <article class="summary-card metric-roster">
+                <span class="metric-icon" aria-hidden="true">20</span><span class="eyebrow">Roster</span>
+                <strong id="status-total">0</strong><span class="summary-note">registered agents</span>
+              </article>
+            </div>
+
+            <section class="recursive-entry-card" aria-labelledby="recursive-entry-title">
+              <div class="recursive-entry-mark" aria-hidden="true">R<span>→</span></div>
+              <div class="recursive-entry-copy">
+                <p class="eyebrow">ONE-CLICK / RECURSIVE AGENT</p>
+                <h2 id="recursive-entry-title">Create the next recursive agent</h2>
+                <p>Prepare the next Rust + IPP scaffold from the selected parent and your task spec.</p>
+                <span class="recursive-quick-summary" id="recursive-quick-summary">Loading parent, target, and task defaults…</span>
+                <span class="recursive-honesty"><span class="status-dot" aria-hidden="true"></span> Local scaffold only · no LLM or autonomous deployment</span>
+              </div>
+              <div class="recursive-entry-actions">
+                <span class="badge" id="recursive-card-status" data-status="processing">Checking generator</span>
+                <button class="panel-button primary-panel-button" id="recursive-quick-start" type="button">
+                  Create next recursive agent <span aria-hidden="true">↗</span>
+                </button>
+                <button class="text-button" data-navigate="recursive" type="button">Review chain and task spec</button>
+              </div>
+              <p class="recursive-entry-result" id="recursive-quick-result" role="status" aria-live="polite" hidden></p>
+            </section>
+
+            <section class="panel-card" aria-labelledby="team-selection-title">
+              <div class="section-heading">
+                <div><p class="eyebrow">01 / MANY AGENTS</p><h2 id="team-selection-title">Commit team selection</h2></div>
+                <span class="panel-count" id="selection-count">0 selected</span>
+              </div>
+              <div class="form-grid two-columns">
+                <label class="field">
+                  <span>Saved team template</span>
+                  <select id="team-select"><option value="">Manual selection</option></select>
+                </label>
+                <div class="field field-note">
+                  <span>Active selection</span>
+                  <strong id="active-team-label">No team committed</strong>
+                  <small id="active-team-note">An empty selection never expands to all agents.</small>
+                </div>
+              </div>
+              <div class="check-grid" id="stage-members" aria-label="Select team members"></div>
+              <div class="button-row">
+                <button class="panel-button primary-panel-button" id="commit-team" type="button">Commit selection</button>
+                <button class="panel-button" data-navigate="structure" type="button">Manage templates and topology</button>
+              </div>
+            </section>
+
+            <section class="panel-card" aria-labelledby="start-title">
+              <div class="section-heading">
+                <div><p class="eyebrow">02 / START OR STOP</p><h2 id="start-title">Coordinate a goal</h2></div>
+                <span class="panel-count" id="run-count">No active run</span>
+              </div>
+              <form id="start-form">
+                <div class="form-grid two-columns">
+                  <label class="field"><span>Goal title</span><input id="run-goal" maxlength="240" placeholder="e.g. Compare the policy options"></label>
+                  <label class="field"><span>Existing goal (optional)</span><select id="run-goal-select"><option value="">Create a new goal</option></select></label>
+                </div>
+                <label class="field"><span>Shared instructions</span><textarea id="run-instructions" maxlength="16384" rows="3" required placeholder="Describe the bounded coordination task. Local handlers return receipts for review; they do not call an LLM."></textarea></label>
+                <div class="button-row">
+                  <button class="panel-button primary-panel-button" id="start-swarm" type="submit" disabled>Start committed team</button>
+                  <button class="panel-button danger-button" id="stop-swarm" type="button">Stop team</button>
+                  <span class="inline-note" id="run-message">Commit one or more agents before starting.</span>
+                </div>
+              </form>
+              <div class="run-list" id="active-runs" aria-live="polite"></div>
+            </section>
+
+            <section class="panel-card">
+              <div class="section-heading">
+                <div><p class="eyebrow">03 / ROSTER</p><h2>Agent stage</h2></div>
+                <button class="text-button" data-navigate="agents" type="button">Open roster</button>
+              </div>
+              <div class="agent-grid" id="stage-agent-grid"></div>
+            </section>
+
+            <section class="panel-card" aria-labelledby="global-chat-title">
+              <div class="section-heading">
+                <div><p class="eyebrow">04 / GLOBAL CHAT BOARD</p><h2 id="global-chat-title">Shared channel</h2></div>
+                <span class="panel-count" id="global-chat-count">0 messages</span>
+              </div>
+              <div class="chat-list large-chat-list" id="global-chat-list" aria-live="polite"></div>
+              <form class="chat-form" id="global-chat-form">
+                <select id="global-destination" aria-label="Global chat audience">
+                  <option value="chat_board">Chat board</option>
+                  <option value="agents">Broadcast to agents</option>
+                </select>
+                <select id="global-chat-goal" aria-label="Attach message to a goal"><option value="">No goal scope</option></select>
+                <input id="global-chat-text" maxlength="16384" required placeholder="Post to the shared channel…" aria-label="Global chat message">
+                <button class="panel-button primary-panel-button" type="submit">Send</button>
+              </form>
+              <div class="button-row compact-row">
+                <button class="text-button" id="clear-agent-chat" type="button">Clear agent messages</button>
+                <button class="text-button danger-text" id="clear-all-chat" type="button">Clear entire chat history</button>
+              </div>
+            </section>
+          </section>
+
+          <section class="view" id="view-agents" data-view-panel="agents" hidden>
+            <section class="panel-card">
+              <div class="section-heading">
+                <div><p class="eyebrow">MANY AGENTS / 20-AGENT STAGE</p><h2>Roster and runtime status</h2></div>
+                <span class="panel-count" id="roster-count">0 agents</span>
+              </div>
+              <div class="agent-grid" id="full-agent-grid"></div>
+            </section>
+            <section class="panel-card">
+              <div class="section-heading">
+                <div><p class="eyebrow">DIRECTED WORK</p><h2>Send an agent instruction</h2></div>
+              </div>
+              <form id="instruction-form">
+                <div class="form-grid two-columns">
+                  <label class="field"><span>Agent</span><select id="instruction-agent"></select></label>
+                  <label class="field"><span>Goal scope (optional)</span><select id="instruction-goal"><option value="">Portal instructions</option></select></label>
+                </div>
+                <label class="field"><span>Instruction</span><textarea id="instruction-text" maxlength="16384" rows="3" required placeholder="Provide a focused instruction for this agent."></textarea></label>
+                <button class="panel-button primary-panel-button" type="submit">Send instruction</button>
+              </form>
+            </section>
+          </section>
+
+          <section class="view" id="view-data" data-view-panel="data" hidden>
+            <div class="data-layout">
+              <section class="panel-card goal-column">
+                <div class="section-heading"><div><p class="eyebrow">DATA / GOAL FOLDERS</p><h2>Goals</h2></div></div>
+                <form id="goal-create-form" class="stack-form">
+                  <label class="field"><span>Goal title</span><input id="new-goal-title" maxlength="240" required placeholder="New goal"></label>
+                  <label class="field"><span>Description</span><textarea id="new-goal-description" maxlength="16384" rows="2" placeholder="Optional context"></textarea></label>
+                  <button class="panel-button primary-panel-button" type="submit">Create goal</button>
+                </form>
+                <div class="goal-list" id="goal-list"></div>
+              </section>
+              <section class="data-detail">
+                <section class="panel-card">
+                  <div class="section-heading">
+                    <div><p class="eyebrow">GOAL / TASK BOARD</p><h2 id="selected-goal-title">Select a goal</h2></div>
+                    <button class="text-button" id="archive-goal" type="button" disabled>Archive</button>
+                  </div>
+                  <p class="record-detail" id="selected-goal-description">Goal details and task status will appear here.</p>
+                  <form id="task-create-form" class="task-form" hidden>
+                    <div class="form-grid two-columns">
+                      <label class="field"><span>Task title</span><input id="new-task-title" maxlength="240" required placeholder="Task title"></label>
+                      <label class="field"><span>Assign to</span><select id="new-task-assignee" required></select></label>
+                    </div>
+                    <label class="field"><span>Description / instructions</span><textarea id="new-task-description" maxlength="16384" rows="2" placeholder="Optional details"></textarea></label>
+                    <label class="field"><span>Depends on</span><select id="new-task-dependencies" multiple size="3" aria-label="Task dependencies"></select></label>
+                    <button class="panel-button primary-panel-button" type="submit">Add task</button>
+                  </form>
+                  <div class="task-list" id="task-list"></div>
+                </section>
+                <section class="panel-card">
+                  <div class="section-heading"><div><p class="eyebrow">HISTORY</p><h2>Goal activity</h2></div><span class="panel-count" id="history-count">0 events</span></div>
+                  <div class="timeline-list" id="goal-history"></div>
+                </section>
+              </section>
+            </div>
+          </section>
+
+          <section class="view" id="view-structure" data-view-panel="structure" hidden>
+            <section class="panel-card">
+              <div class="section-heading">
+                <div><p class="eyebrow">IPP NODE / RESOLVED ROUTES</p><h2>Agent topology</h2></div>
+                <span class="panel-count" id="topology-count">0 routes</span>
+              </div>
+              <p class="record-detail">Only agents in the resolved topology can be selected for dispatch. An empty topology disables external dispatch; no routes are inferred.</p>
+              <div class="check-grid" id="topology-members"></div>
+              <div class="button-row"><button class="panel-button primary-panel-button" id="save-topology" type="button">Save resolved topology</button></div>
+            </section>
+            <div class="data-layout structure-layout">
+              <section class="panel-card goal-column">
+                <div class="section-heading"><div><p class="eyebrow">SAVED TEMPLATES</p><h2>Teams</h2></div><span class="panel-count" id="team-count">0 teams</span></div>
+                <div class="team-list" id="team-list"></div>
+              </section>
+              <section class="panel-card">
+                <div class="section-heading"><div><p class="eyebrow">DAG / TRIGGER EDGES</p><h2 id="team-editor-title">Create a team template</h2></div></div>
+                <form id="team-form" class="stack-form">
+                  <div class="form-grid two-columns">
+                    <label class="field"><span>Template ID</span><input id="team-id" maxlength="64" pattern="[a-z][a-z0-9_-]*" required placeholder="research-team"></label>
+                    <label class="field"><span>Display name</span><input id="team-name" maxlength="80" required placeholder="Research team"></label>
+                  </div>
+                  <div class="field"><span>Members (select explicitly)</span><div class="check-grid compact-check-grid" id="team-editor-members"></div></div>
+                  <div class="edge-header"><span class="eyebrow">Trigger edges</span><button class="text-button" id="add-edge" type="button">Add edge</button></div>
+                  <div class="edge-list" id="edge-list"></div>
+                  <p class="field-hint">An edge starts its target on the selected success, failure, or always trigger. The graph must be acyclic.</p>
+                  <div class="button-row">
+                    <button class="panel-button primary-panel-button" type="submit">Validate and save team</button>
+                    <button class="panel-button" id="reset-team-form" type="button">New template</button>
+                    <button class="panel-button danger-button" id="delete-team" type="button" disabled>Delete selected</button>
+                  </div>
+                </form>
+                <ul class="error-list" id="team-validation-errors"></ul>
+              </section>
+            </div>
+          </section>
+
+          <section class="view" id="view-recursive" data-view-panel="recursive" hidden>
+            <section class="recursive-overview">
+              <div class="recursive-overview-copy">
+                <p class="eyebrow">RECURSIVE AGENT / LOCAL SCAFFOLD GENERATOR</p>
+                <h2>Start the next link<br><em>in the chain.</em></h2>
+                <p>One click creates a reviewable Rust crate scaffold and conditional IPP v0.3.0 declaration inside this Arsenal.</p>
+              </div>
+              <div class="recursive-overview-status">
+                <span class="eyebrow">GENERATION MODE</span>
+                <span class="badge" id="recursive-view-status" data-status="processing">Checking</span>
+                <strong id="recursive-chain-count">0 scaffolds</strong>
+                <small id="recursive-overview-note">Scaffolds are not active agents.</small>
+              </div>
+            </section>
+
+            <section class="recursive-boundary" id="recursive-boundary" role="status" aria-live="polite">
+              <span class="boundary-icon" aria-hidden="true">i</span>
+              <div>
+                <strong id="recursive-boundary-title">Checking recursive-generation capability</strong>
+                <p id="recursive-generation-reason">The Rust service will report whether a scaffold can be generated.</p>
+              </div>
+            </section>
+
+            <div class="recursive-layout">
+              <section class="panel-card recursive-chain-card">
+                <div class="section-heading">
+                  <div><p class="eyebrow">CHAIN / GENERATED SCAFFOLDS</p><h2>Generated scaffold chain</h2></div>
+                  <span class="panel-count" id="recursive-chain-count-label">0 agents</span>
+                </div>
+                <div class="recursive-chain-list" id="recursive-chain-list"></div>
+                <div class="recursive-root-note">
+                  <span class="root-node">a1</span>
+                  <p><strong>Bootstrap parent</strong><br><span><code>agent_a1</code> is the starting parent placeholder. This Arsenal does not include GraphRAG's autonomous agent engine.</span></p>
+                </div>
+              </section>
+
+              <section class="panel-card recursive-create-card">
+                <div class="section-heading">
+                  <div><p class="eyebrow">CREATE / MANUAL TASK SPEC</p><h2>Prepare the next agent</h2></div>
+                  <span class="panel-count">Rust · IPP 0.3.0</span>
+                </div>
+                <form id="recursive-generation-form" class="stack-form">
+                  <div class="form-grid two-columns">
+                    <label class="field">
+                      <span>Parent agent</span>
+                      <select id="recursive-parent-agent" required></select>
+                    </label>
+                    <label class="field">
+                      <span>Next agent ID (derived)</span>
+                      <input id="recursive-target-agent" readonly aria-readonly="true" value="agent_a2">
+                    </label>
+                  </div>
+                  <label class="field">
+                    <span>Task / construction instruction</span>
+                    <textarea id="recursive-task" maxlength="16384" rows="5" required></textarea>
+                    <small class="field-hint">Editable task text is saved in the generated manifest. It is not executed by an LLM.</small>
+                  </label>
+                  <div class="recursive-submit-row">
+                    <button class="panel-button primary-panel-button" id="recursive-generate-submit" type="submit">
+                      Create next recursive agent <span aria-hidden="true">↗</span>
+                    </button>
+                    <button class="panel-button" id="recursive-live-instruct" type="button" disabled title="No recursive engine or LLM provider is installed">
+                      Send to live agent · unavailable
+                    </button>
+                  </div>
+                </form>
+                <div class="recursive-result" id="recursive-generation-result" role="status" aria-live="polite" hidden></div>
+              </section>
+            </div>
+
+            <section class="panel-card recursive-analysis-card">
+              <div class="section-heading">
+                <div><p class="eyebrow">VERIFY / DIFF</p><h2>Static scaffold inspection</h2></div>
+                <span class="panel-count">No agent code is executed</span>
+              </div>
+              <div class="recursive-analysis-grid">
+                <div class="recursive-analysis-tool">
+                  <div class="recursive-analysis-title">
+                    <span class="recursive-analysis-icon" aria-hidden="true">✓</span>
+                    <div><strong>Verify scaffold</strong><small>Check the file manifest, SHA-256 digest, audit record, and conditional IPP declaration.</small></div>
+                  </div>
+                  <div class="recursive-check-tools">
+                    <label class="field">
+                      <span>Scaffold</span>
+                      <select id="recursive-verify-agent" aria-label="Scaffold to verify"></select>
+                    </label>
+                    <button class="panel-button" id="recursive-verify-button" type="button" disabled>Run static checks</button>
+                  </div>
+                  <div class="recursive-result" id="recursive-verification-result" role="status" aria-live="polite" hidden></div>
+                </div>
+                <div class="recursive-analysis-tool">
+                  <div class="recursive-analysis-title">
+                    <span class="recursive-analysis-icon diff-icon" aria-hidden="true">≠</span>
+                    <div><strong>Compare scaffold files</strong><small>Compare Rust, manifest, and IPP artifacts without running or loading either scaffold.</small></div>
+                  </div>
+                  <div class="recursive-check-tools recursive-diff-tools">
+                    <label class="field">
+                      <span>First scaffold</span>
+                      <select id="recursive-diff-a" aria-label="First scaffold to compare"></select>
+                    </label>
+                    <label class="field">
+                      <span>Against</span>
+                      <select id="recursive-diff-b" aria-label="Second scaffold to compare"></select>
+                    </label>
+                    <button class="panel-button" id="recursive-diff-button" type="button" disabled>Compare files</button>
+                  </div>
+                  <div class="recursive-result" id="recursive-diff-result" role="status" aria-live="polite" hidden></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel-card recursive-pipeline-card">
+              <div class="section-heading">
+                <div><p class="eyebrow">GENERATION PIPELINE / CAPABILITY BOUNDARY</p><h2>What this Arsenal can do</h2></div>
+                <span class="panel-count">No autonomous agent execution</span>
+              </div>
+              <div class="recursive-stage-list" id="recursive-generation-stages"></div>
+              <p class="field-hint">The local action creates source artifacts and an audit record. It does not construct an IPP runtime, run tests on behalf of an agent, improve code autonomously, or deploy the scaffold.</p>
+            </section>
+
+            <section class="panel-card recursive-audit-card">
+              <div class="section-heading">
+                <div><p class="eyebrow">AUDIT / LOCAL GENERATION RECORDS</p><h2>Scaffold history</h2></div>
+                <span class="panel-count" id="recursive-audit-count">0 records</span>
+              </div>
+              <div class="recursive-audit-list" id="recursive-audit-list"></div>
+            </section>
+          </section>
+
+          <section class="view" id="view-settings" data-view-panel="settings" hidden>
+            <section class="panel-card">
+              <div class="section-heading"><div><p class="eyebrow">SETTINGS / BOUNDED EXECUTION</p><h2>Local runtime configuration</h2></div></div>
+              <form id="settings-form" class="settings-grid">
+                <label class="field"><span>Maximum concurrent handlers</span><input id="setting-concurrency" type="number" min="1" max="20" required></label>
+                <label class="field"><span>Maximum reply rounds</span><input id="setting-reply-rounds" type="number" min="0" max="5" required></label>
+                <label class="field"><span>Broadcast responders</span><input id="setting-broadcast-cap" type="number" min="0" max="20" required></label>
+                <label class="check-field"><input id="setting-social-responder" type="checkbox"><span>Enable bounded local social responder</span></label>
+                <div class="button-row"><button class="panel-button primary-panel-button" type="submit">Save settings</button></div>
+              </form>
+              <p class="field-hint">Handlers return local receipts only. They do not use an LLM, execute arbitrary shell commands, or connect to a central IWS Agent.</p>
+            </section>
+            <section class="panel-card">
+              <div class="section-heading"><div><p class="eyebrow">CAPABILITY BOUNDARY</p><h2>Standalone runtime</h2></div></div>
+              <dl class="facts-list">
+                <div><dt>Protocol</dt><dd>IPP v0.3.0</dd></div>
+                <div><dt>Listener</dt><dd>Loopback only</dd></div>
+                <div><dt>Agent backend</dt><dd>None; local coordination receipts</dd></div>
+                <div><dt>Storage</dt><dd>Workspace JSON and bounded chat JSONL in the configured data directory</dd></div>
+                <div><dt>Central integration</dt><dd>Not installed or registered</dd></div>
+              </dl>
+            </section>
+          </section>
+        </main>
+
+        <footer class="footer">Standalone local IWS representation · task output remains unreviewed until an operator settles it.</footer>
+      </section>
+
+      <aside class="details-panel" aria-label="Live agent details">
+        <div class="details-heading"><span>Agent workspace</span><span class="mono-label">LIVE</span></div>
+        <label class="field compact-field"><span>Selected agent</span><select id="selected-agent"></select></label>
+
+        <section class="details-section">
+          <div class="details-section-title"><span>Agent Process</span><span class="mono-label" id="event-count">0</span></div>
+          <div class="timeline-list compact-timeline" id="process-events" aria-live="polite"></div>
+        </section>
+
+        <section class="details-section">
+          <div class="details-section-title"><span>Agent Memory</span><span class="mono-label" id="memory-count">0</span></div>
+          <div class="timeline-list compact-timeline" id="agent-memory"></div>
+        </section>
+
+        <section class="details-section">
+          <div class="details-section-title"><span>Inbox</span><span class="mono-label" id="inbox-count">0</span></div>
+          <div class="timeline-list compact-timeline" id="agent-inbox"></div>
+          <button class="text-button" id="mark-inbox-read" type="button" disabled>Mark visible inbox read</button>
+        </section>
+
+        <section class="details-section">
+          <div class="details-section-title"><span>Inter-Agent Chat</span><span class="mono-label" id="direct-chat-count">0</span></div>
+          <div class="chat-list compact-chat-list" id="direct-chat-list" aria-live="polite"></div>
+          <form class="stack-form" id="direct-chat-form">
+            <select id="direct-chat-goal" aria-label="Attach direct message to a goal"><option value="">No goal scope</option></select>
+            <textarea id="direct-chat-text" maxlength="16384" rows="2" required placeholder="Message selected agent…"></textarea>
+            <button class="panel-button primary-panel-button" type="submit">Send direct message</button>
+          </form>
+        </section>
+
+        <p class="panel-disclaimer">Agent replies are local receipts, not verified research or model-generated analysis.</p>
+      </aside>
+    </div>
+  </body>
+</html>

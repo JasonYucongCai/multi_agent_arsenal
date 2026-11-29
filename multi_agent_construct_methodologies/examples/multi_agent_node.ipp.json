@@ -1,0 +1,343 @@
+{
+  "$schema": "https://ipp-spec.org/v0.3.0/schema.json",
+  "ipp_version": "0.3.0",
+  "node_id": "iws.multi_agent_construct.local",
+  "channels": [
+    {
+      "channel_id": "constructor",
+      "ipp_object": {
+        "input": {
+          "logical_type": "workflow_request",
+          "description": "A workflow declaration to validate and prepare for construction.",
+          "core_flow": {"payload": {}, "metadata": {}, "control_status": {}},
+          "accommodation": {"routing": {}, "policies_qos": {}},
+          "template": {
+            "schema": {
+              "type": "object",
+              "required": ["message_id", "payload"],
+              "properties": {
+                "message_id": {"type": "string", "minLength": 1},
+                "payload": {"type": "object"}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "process": {
+          "description": "Validate IPP declarations, agent identities, workflow dependencies, and activation obligations."
+        },
+        "output": {
+          "logical_type": "workflow_plan",
+          "description": "A validated but not yet activated construction candidate.",
+          "core_flow": {"payload": {}, "metadata": {}, "control_status": {}},
+          "accommodation": {"routing": {}, "policies_qos": {}},
+          "template": {
+            "schema": {
+              "type": "object",
+              "required": ["message_id", "payload"],
+              "properties": {
+                "message_id": {"type": "string", "minLength": 1},
+                "payload": {"type": "object"}
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "ipp_executor": {
+        "integrity": {
+          "checksum_algorithm": "sha256",
+          "signature_required": false,
+          "verification_endpoint": null,
+          "payload_validation_schema": null
+        },
+        "policy": {
+          "max_cost_per_call_usd": 0,
+          "max_latency_ms": 30000,
+          "rate_limit_rps": 0,
+          "security_clearance": "local",
+          "retry_policy": {"max_retries": 0, "backoff_strategy": "constant"}
+        },
+        "provenance": {
+          "audit_level": "full",
+          "log_endpoint": "local://audit/multi-agent/constructor",
+          "chain_of_custody": true
+        },
+        "error_handling": {
+          "fallback_nodes": [],
+          "circuit_breaker": {"failure_threshold": 3, "recovery_timeout_ms": 1000},
+          "escalation_policy": {"max_escalation_depth": 1, "escalation_delay_ms": 0}
+        },
+        "edge_capabilities": {
+          "upstream_compatible": [],
+          "downstream_compatible": [],
+          "routing_modes": ["unicast"],
+          "constraint_envelope": {
+            "max_parallel_edges": 8,
+            "acknowledgment": "optional",
+            "backpressure_modes": ["buffer"],
+            "resolution_policy": "open"
+          }
+        }
+      }
+    },
+    {
+      "channel_id": "dispatcher",
+      "ipp_object": {
+        "input": {
+          "logical_type": "workflow_plan",
+          "description": "A constructor-validated workflow plan.",
+          "core_flow": {"payload": {}, "metadata": {}, "control_status": {}},
+          "accommodation": {"routing": {}, "policies_qos": {}},
+          "template": {
+            "schema": {
+              "type": "object",
+              "required": ["message_id", "payload"],
+              "properties": {
+                "message_id": {"type": "string", "minLength": 1},
+                "payload": {"type": "object"}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "process": {
+          "description": "Admit bounded per-agent tasks only for Constructor-resolved downstream endpoints."
+        },
+        "output": {
+          "logical_type": "agent_envelope",
+          "description": "A task envelope carrying its task, invocation, and correlation identities.",
+          "core_flow": {"payload": {}, "metadata": {}, "control_status": {}},
+          "accommodation": {"routing": {}, "policies_qos": {}},
+          "template": {
+            "schema": {
+              "type": "object",
+              "required": ["message_id", "payload"],
+              "properties": {
+                "message_id": {"type": "string", "minLength": 1},
+                "payload": {"type": "object"}
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "ipp_executor": {
+        "integrity": {
+          "checksum_algorithm": "sha256",
+          "signature_required": false,
+          "verification_endpoint": null,
+          "payload_validation_schema": null
+        },
+        "policy": {
+          "max_cost_per_call_usd": 0,
+          "max_latency_ms": 30000,
+          "rate_limit_rps": 0,
+          "security_clearance": "local",
+          "retry_policy": {"max_retries": 0, "backoff_strategy": "constant"}
+        },
+        "provenance": {
+          "audit_level": "full",
+          "log_endpoint": "local://audit/multi-agent/dispatcher",
+          "chain_of_custody": true
+        },
+        "error_handling": {
+          "fallback_nodes": [],
+          "circuit_breaker": {"failure_threshold": 3, "recovery_timeout_ms": 1000},
+          "escalation_policy": {"max_escalation_depth": 1, "escalation_delay_ms": 0}
+        },
+        "edge_capabilities": {
+          "upstream_compatible": [],
+          "downstream_compatible": [],
+          "routing_modes": ["unicast"],
+          "constraint_envelope": {
+            "max_parallel_edges": 8,
+            "acknowledgment": "optional",
+            "backpressure_modes": ["buffer"],
+            "resolution_policy": "open"
+          }
+        }
+      }
+    },
+    {
+      "channel_id": "agent_communication",
+      "ipp_object": {
+        "input": {
+          "logical_type": "agent_envelope",
+          "description": "A task or direct message addressed to a constructed agent endpoint.",
+          "core_flow": {"payload": {}, "metadata": {}, "control_status": {}},
+          "accommodation": {"routing": {}, "policies_qos": {}},
+          "template": {
+            "schema": {
+              "type": "object",
+              "required": ["message_id", "payload"],
+              "properties": {
+                "message_id": {"type": "string", "minLength": 1},
+                "payload": {"type": "object"}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "process": {
+          "description": "Route bounded messages through each recipient's own Executor and publish sequenced activity events."
+        },
+        "output": {
+          "logical_type": "agent_event",
+          "description": "A correlated completion, fault, or communication event.",
+          "core_flow": {"payload": {}, "metadata": {}, "control_status": {}},
+          "accommodation": {"routing": {}, "policies_qos": {}},
+          "template": {
+            "schema": {
+              "type": "object",
+              "required": ["message_id", "payload"],
+              "properties": {
+                "message_id": {"type": "string", "minLength": 1},
+                "payload": {"type": "object"}
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "ipp_executor": {
+        "integrity": {
+          "checksum_algorithm": "sha256",
+          "signature_required": false,
+          "verification_endpoint": null,
+          "payload_validation_schema": null
+        },
+        "policy": {
+          "max_cost_per_call_usd": 0,
+          "max_latency_ms": 30000,
+          "rate_limit_rps": 0,
+          "security_clearance": "local",
+          "retry_policy": {"max_retries": 0, "backoff_strategy": "constant"}
+        },
+        "provenance": {
+          "audit_level": "full",
+          "log_endpoint": "local://audit/multi-agent/communication",
+          "chain_of_custody": true
+        },
+        "error_handling": {
+          "fallback_nodes": [],
+          "circuit_breaker": {"failure_threshold": 3, "recovery_timeout_ms": 1000},
+          "escalation_policy": {"max_escalation_depth": 1, "escalation_delay_ms": 0}
+        },
+        "edge_capabilities": {
+          "upstream_compatible": [],
+          "downstream_compatible": [],
+          "routing_modes": ["unicast"],
+          "constraint_envelope": {
+            "max_parallel_edges": 8,
+            "acknowledgment": "optional",
+            "backpressure_modes": ["buffer"],
+            "resolution_policy": "open"
+          }
+        }
+      }
+    },
+    {
+      "channel_id": "settlement",
+      "ipp_object": {
+        "input": {
+          "logical_type": "agent_event",
+          "description": "A result or typed fault associated with a local correlation record.",
+          "core_flow": {"payload": {}, "metadata": {}, "control_status": {}},
+          "accommodation": {"routing": {}, "policies_qos": {}},
+          "template": {
+            "schema": {
+              "type": "object",
+              "required": ["message_id", "payload"],
+              "properties": {
+                "message_id": {"type": "string", "minLength": 1},
+                "payload": {"type": "object"}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "process": {
+          "description": "Settle only the addressed request once; record duplicate, late, timeout, and cancellation outcomes."
+        },
+        "output": {
+          "logical_type": "settlement_record",
+          "description": "The terminal state of one locally owned request attempt.",
+          "core_flow": {"payload": {}, "metadata": {}, "control_status": {}},
+          "accommodation": {"routing": {}, "policies_qos": {}},
+          "template": {
+            "schema": {
+              "type": "object",
+              "required": ["message_id", "payload"],
+              "properties": {
+                "message_id": {"type": "string", "minLength": 1},
+                "payload": {"type": "object"}
+              },
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      "ipp_executor": {
+        "integrity": {
+          "checksum_algorithm": "sha256",
+          "signature_required": false,
+          "verification_endpoint": null,
+          "payload_validation_schema": null
+        },
+        "policy": {
+          "max_cost_per_call_usd": 0,
+          "max_latency_ms": 30000,
+          "rate_limit_rps": 0,
+          "security_clearance": "local",
+          "retry_policy": {"max_retries": 0, "backoff_strategy": "constant"}
+        },
+        "provenance": {
+          "audit_level": "full",
+          "log_endpoint": "local://audit/multi-agent/settlement",
+          "chain_of_custody": true
+        },
+        "error_handling": {
+          "fallback_nodes": [],
+          "circuit_breaker": {"failure_threshold": 3, "recovery_timeout_ms": 1000},
+          "escalation_policy": {"max_escalation_depth": 1, "escalation_delay_ms": 0}
+        },
+        "edge_capabilities": {
+          "upstream_compatible": [],
+          "downstream_compatible": [],
+          "routing_modes": ["unicast"],
+          "constraint_envelope": {
+            "max_parallel_edges": 8,
+            "acknowledgment": "optional",
+            "backpressure_modes": ["buffer"],
+            "resolution_policy": "open"
+          }
+        }
+      }
+    }
+  ],
+  "internal_topology": {
+    "edges": [
+      {
+        "edge_id": "constructor-to-dispatcher",
+        "from": {"channel_id": "constructor", "port": "output"},
+        "to": {"channel_id": "dispatcher", "port": "input"},
+        "mode": "request_scoped",
+        "timeout_ms": 30000
+      },
+      {
+        "edge_id": "dispatcher-to-agent-communication",
+        "from": {"channel_id": "dispatcher", "port": "output"},
+        "to": {"channel_id": "agent_communication", "port": "input"},
+        "mode": "non_blocking"
+      },
+      {
+        "edge_id": "agent-communication-to-settlement",
+        "from": {"channel_id": "agent_communication", "port": "output"},
+        "to": {"channel_id": "settlement", "port": "input"},
+        "mode": "request_scoped",
+        "timeout_ms": 30000
+      }
+    ]
+  }
+}
